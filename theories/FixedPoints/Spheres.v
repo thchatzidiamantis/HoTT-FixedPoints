@@ -7,16 +7,37 @@ Require Import Pointed.Core Pointed.pEquiv Pointed.pSusp.
 
 Local Open Scope pointed_scope.
 
-Definition isequiv_contr_fibres_join {A C} {B : pType} `{Funext} (f : A -> Join B C)
+Definition Join_ind_hprop_l {A : pType} {B : Type} (P : Join A B -> Type)
+  `{forall a, IsHProp (P (joinl a))}
+  (h : forall a, P (joinl a))
+  : forall x, P x.
+Proof.
+  snapply (Join_ind _ h).
+  - intros b.
+    exact ((jglue _ _) # (h pt)).
+  - intros; cbn beta.
+    apply moveR_equiv_M, path_ishprop.
+Defined.
+
+Definition Join_ind_hprop_r {A : Type} {B : pType} (P : Join A B -> Type)
+  `{forall b, IsHProp (P (joinr b))}
+  (h : forall b, P (joinr b))
+  : forall x, P x.
+Proof.
+  snapply (Join_ind _ _ h).
+  - intros a.
+    exact ((jglue _ _)^ # (h pt)).
+  - intros; cbn beta.
+    apply path_ishprop.
+Defined.
+
+Definition isequiv_contr_map_joinl {A C} {B : pType} `{Funext} (f : A -> Join B C)
   (h : forall b, Contr (hfiber f (joinl b)))
   : IsEquiv f.
 Proof.
   apply isequiv_contr_map.
   (* [Funext] is used to show that [Contr] is an hprop. *)
-  snapply (Join_ind _ h).
-  - intros c.
-    exact ((jglue _ _) # (h pt)).
-  - intros; apply path_ishprop.
+  by rapply Join_ind_hprop_l.
 Defined.
 
 Definition onesphere_reflection (p : Sphere 1)

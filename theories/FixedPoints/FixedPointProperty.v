@@ -583,7 +583,7 @@ Defined.
 Definition helper_function {A : Type} (f : A -> Bool) (x y : A) : A -> A.
 Proof.
   intro a.
-    destruct (decidable_paths_bool (f a) (f y)) as [r | s].
+    destruct (decidablepaths_bool (f a) (f y)) as [r | s].
     - exact x.
     - exact y.
 Defined.
@@ -597,7 +597,7 @@ Proof.
   specialize (fp_A g).
   strip_truncations.
   (* Since this term will come up later in the proof, we remember it. *)
-  remember (decidable_paths_bool (f fp_A.1) (f y)) as d eqn:e.
+  remember (decidablepaths_bool (f fp_A.1) (f y)) as d eqn:e.
   destruct d as [r | s].
   - refine (_ @ r).
     apply ap.

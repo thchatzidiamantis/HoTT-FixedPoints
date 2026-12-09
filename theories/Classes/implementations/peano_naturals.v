@@ -15,7 +15,6 @@ Universe N.
 (* It's important that the universe [N] be free.  Occasionally, Coq will choose universe variables in proofs that force [N] to be [Set].  To pinpoint where this happens, you can add the line [Constraint Set < N.] here, and see what fails below. *)
 
 Let natpaths := @paths@{N} nat.
-Arguments natpaths (_ _)%_nat_scope.
 Infix "=N=" := natpaths.
 
 Definition natpaths_symm : Symmetric@{N N} natpaths.
@@ -28,7 +27,7 @@ Defined.
 
 #[export] Instance nat_plus: Plus@{N} nat := Nat.Core.nat_add.
 
-Notation mul := Nat.Core.nat_mul.
+Abbreviation mul := Nat.Core.nat_mul.
 
 #[export] Instance nat_mult: Mult@{N} nat := Nat.Core.nat_mul.
 
@@ -606,7 +605,7 @@ Section for_another_semiring.
   Universe U.
   Context {R:Type@{U} } `{IsSemiCRing@{U} R}.
 
-  Notation toR := (naturals_to_semiring nat R).
+  Abbreviation toR := (naturals_to_semiring nat R).
 
 (*   Add Ring R: (rings.stdlib_semiring_theory R). *)
 

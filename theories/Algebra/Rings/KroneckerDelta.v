@@ -1,4 +1,4 @@
-Require Import Basics.Overture Basics.Decidable Spaces.Nat.
+Require Import Basics.Overture Basics.Decidable Spaces.Nat.Core.
 Require Import Algebra.Rings.Ring.
 Require Import Classes.interfaces.abstract_algebra.
 
@@ -23,7 +23,7 @@ Section AssumeDecidable.
   Proof.
     unfold kronecker_delta.
     generalize (dec (i = i)).
-    by rapply decidable_paths_refl.
+    by rapply decidablepaths_refl.
   Defined.
 
   (** Kronecker delta with differing indices is 0. *)

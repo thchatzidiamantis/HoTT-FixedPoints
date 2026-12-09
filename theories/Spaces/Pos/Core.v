@@ -15,6 +15,7 @@ Inductive Pos : Type0 :=
 
 Declare Scope positive_scope.
 Delimit Scope positive_scope with pos.
+Bind Scope positive_scope with Pos.
 
 (** Here are some notations that let us write binary positive integers more easily. *)
 Notation "1" := xH : positive_scope.
@@ -359,7 +360,7 @@ Fixpoint pos_of_succ_nat (n : nat) : Pos :=
 
 (** ** Conversion with a decimal representation for printing/parsing *)
 
-Local Notation ten := 1~0~1~0.
+Local Abbreviation ten := 1~0~1~0.
 
 Fixpoint pos_of_uint_acc (d : Decimal.uint) (acc : Pos) :=
   match d with

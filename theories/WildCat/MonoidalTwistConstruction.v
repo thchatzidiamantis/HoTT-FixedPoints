@@ -2,7 +2,7 @@ Require Import Basics.Overture Basics.Tactics Types.Forall WildCat.Monoidal.
 Require Import WildCat.Core WildCat.Bifunctor WildCat.Prod WildCat.Equiv.
 Require Import WildCat.NatTrans WildCat.Square WildCat.Opposite.
 
-(** * Building Symmetric Monoidal Categories *)
+(** * Twist Construction for Symmetric Monoidal Categories *)
 
 (** The following construction is what we call the "twist construction". It is a way to build a symmetric monoidal category from simpler pieces than the axioms ask for.
 
@@ -63,10 +63,9 @@ Section TwistConstruction.
   Local Infix "⊗R" := (fmap01 cat_tensor) (at level 40) : monoidal_scope.
   Local Infix "⊗L" := (fmap10 cat_tensor) (at level 40) : monoidal_scope.
   Local Notation "f ∘ g" := (f $o g) (at level 61, left associativity, format "f  '/' '∘'  g") : monoidal_scope.
-  (** TODO: in 8.19 this notation causes issues, when updating to 8.20 we should uncomment this. *)
-  (* Local Notation "f $== g :> A" := (GpdHom (A := A) f g)
-    (at level 70, format "'[v' '[v' f ']' '/'  $== '/'  '[v' g ']'  '/' :>  '[' A ']' ']'")
-    : long_path_scope. *)
+  Local Notation "f $== g :> A" := (GpdHom (A := A) f g)
+    (at level 70, format "'[v' f '/'  $== '/'  g '/' :>  '[' A ']' ']'")
+    : long_path_scope.
   Local Open Scope monoidal_scope.
 
   (** [twist] is an equivalence which we will call [twiste]. *)
@@ -262,7 +261,7 @@ Section TwistConstruction.
   Defined.
 
   (** We abbreviate the associator to [α] for the remainder of the section. *)
-  Local Notation α := associator_twist.
+  Local Abbreviation α := associator_twist.
 
   (** *** Unitors *)
 

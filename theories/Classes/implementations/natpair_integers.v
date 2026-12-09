@@ -613,7 +613,7 @@ Defined.
 #[export] Instance ishprop_Zlt : is_mere_relation _ Zlt.
 Proof. unfold Zlt;exact _. Qed.
 
-Lemma Zlt_def' : forall a b, ' a < ' b = PairT.Tlt a b.
+Lemma Zlt_def' : forall a b, (' a < ' b) = PairT.Tlt a b.
 Proof. reflexivity. Qed.
 
 (* Coq pre 8.8 produces phantom universes, see GitHub Coq/Coq#1033. *)
@@ -1051,7 +1051,7 @@ Qed.
   UN UN} Z N
   := Z_abs'.
 
-Notation n_to_z := (naturals_to_semiring N Z).
+Abbreviation n_to_z := (naturals_to_semiring N Z).
 
 Definition zero_product_aux a b :
   n_to_z a * n_to_z b = 0 -> n_to_z a = 0 |_| n_to_z b = 0.

@@ -106,8 +106,11 @@ Definition Build_PreCategory
 
 (** create a hint db for all category theory things *)
 Create HintDb category discriminated.
+(** Keep rewrite-database declarations local so that [Include] does not redeclare them; the exported hints make the databases available to clients. *)
+Local Create Rewrite HintDb category.
 (** create a hint db for morphisms in categories *)
 Create HintDb morphism discriminated.
+Local Create Rewrite HintDb morphism.
 
 #[export]
 Hint Resolve left_identity right_identity associativity : category morphism.

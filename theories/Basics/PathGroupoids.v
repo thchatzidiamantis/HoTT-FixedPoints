@@ -1515,6 +1515,8 @@ Defined.
 
     The hints in [path_hints] are designed to push concatenation *outwards*, eliminate identities and inverses, and associate to the left as far as possible. *)
 
+Create HintDb path_hints.
+
 #[export]
 Hint Resolve
   inverse
@@ -1523,6 +1525,8 @@ Hint Resolve
   : path_hints.
 
 (* First try at a paths db.  We want the RHS of the equation to become strictly simpler. *)
+(** The declaration stays local; importing the exported hints makes the database available to clients. *)
+Local Create Rewrite HintDb paths.
 #[export]
 Hint Rewrite
   @concat_p1

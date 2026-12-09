@@ -43,6 +43,7 @@ End Functor.
 Bind Scope functor_scope with Functor.
 
 Create HintDb functor discriminated.
+Local Create Rewrite HintDb functor.
 
 Arguments Functor C D : assert.
 Arguments object_of {C%_category D%_category} F%_functor c%_object : rename, simpl nomatch.

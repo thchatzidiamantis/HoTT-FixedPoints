@@ -8,8 +8,8 @@ From HoTT Require Import Basics.Overture Basics.Tactics.
 From HoTT.Categories Require Import Category.Core.
 From HoTT.Categories.Additive Require Import ZeroObjects.
 
-Local Notation fst_type := Basics.Overture.fst.
-Local Notation snd_type := Basics.Overture.snd.
+Local Abbreviation fst_type := Basics.Overture.fst.
+Local Abbreviation snd_type := Basics.Overture.snd.
 
 Local Open Scope morphism_scope.
 
@@ -504,11 +504,14 @@ End SelfBiproducts.
 
 (** * Export hints *)
 
+Create HintDb biproduct.
+
 Hint Resolve
   biproduct_coprod_beta_l biproduct_coprod_beta_r
   biproduct_prod_beta_l biproduct_prod_beta_r
   : biproduct.
 
+Local Create Rewrite HintDb biproduct_simplify.
 Hint Rewrite
   @zero_morphism_left @zero_morphism_right
   : biproduct_simplify.

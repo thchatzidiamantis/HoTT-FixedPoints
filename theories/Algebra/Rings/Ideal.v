@@ -69,6 +69,9 @@ Record Ideal (R : Ring) := {
   ideal_subgroup :> Subgroup R;
   ideal_isideal :: IsIdeal ideal_subgroup;
 }.
+
+Bind Scope ideal_scope with Ideal.
+
 Definition issig_Ideal (R : Ring) : _ <~> Ideal R := ltac:(issig).
 
 Definition ideal_op (R : Ring) : Ideal R -> Ideal (rng_op R)
@@ -819,7 +822,7 @@ Module Import Notation.
   Infix "∩" := ideal_intersection : ideal_scope.
   Infix "::" := ideal_quotient    : ideal_scope.
   Notation "〈 X 〉" := (ideal_generated X)  : ideal_scope.
-  Notation Ann := ideal_annihilator.
+  Abbreviation Ann := ideal_annihilator.
 End Notation.
 
 (** *** Ideal Lemmas *)

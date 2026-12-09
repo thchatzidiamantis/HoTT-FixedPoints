@@ -68,6 +68,7 @@ Section AdjointPointwise.
     Defined.
 
     Create HintDb adjoint_pointwise discriminated.
+    Local Create Rewrite HintDb adjoint_pointwise.
     Hint Rewrite
          identity_of left_identity right_identity
          eta_idtoiso composition_of idtoiso_functor
@@ -144,6 +145,7 @@ Section AdjointPointwise.
     Defined.
 
     Create HintDb adjoint_pointwise discriminated.
+    Local Create Rewrite HintDb adjoint_pointwise.
     Hint Rewrite
          identity_of left_identity right_identity
          eta_idtoiso composition_of idtoiso_functor

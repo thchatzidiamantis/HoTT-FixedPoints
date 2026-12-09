@@ -55,6 +55,9 @@ Arguments group_assoc_opp {_}.
 (** We should never need to unfold the proof that something is a group. *)
 Global Opaque group_isgroup.
 
+(** While this can be found by typeclass search, it is sometimes slow, so we add it as an instance. *)
+Instance ishset_group (G : Group) : IsHSet G := _.
+
 Definition issig_group : _ <~> Group
   := ltac:(issig).
 
@@ -260,12 +263,18 @@ Coercion pmap_GroupHomomorphism : GroupHomomorphism >-> pForall.
 Definition issig_GroupHomomorphism (G H : Group) : _ <~> GroupHomomorphism G H
   := ltac:(issig).
 
+(** Equality of group homomorphisms is equivalent to equality of functions.  This uses [Funext] to know that [IsSemiGroupPreserving] is an hprop. *)
+Definition equiv_path_map_grouphomomorphism {F : Funext} {G H : Group}
+  {g h : GroupHomomorphism G H}
+  : (g = h :> (G -> H)) <~> g = h
+  := (equiv_ap (issig_GroupHomomorphism G H)^-1 _ _)^-1
+      oE equiv_path_sigma_hprop _ _.
+
 (** Function extensionality for group homomorphisms. *)
 Definition equiv_path_grouphomomorphism {F : Funext} {G H : Group}
   {g h : GroupHomomorphism G H} : g == h <~> g = h.
 Proof.
-  refine ((equiv_ap (issig_GroupHomomorphism G H)^-1 _ _)^-1 oE _).
-  refine (equiv_path_sigma_hprop _ _ oE _).
+  refine (equiv_path_map_grouphomomorphism oE _).
   apply equiv_path_forall.
 Defined.
 
@@ -274,7 +283,8 @@ Instance ishset_grouphomomorphism {F : Funext} {G H : Group}
   : IsHSet (GroupHomomorphism G H).
 Proof.
   apply istrunc_S.
-  intros f g; exact (istrunc_equiv_istrunc _ equiv_path_grouphomomorphism).
+  intros f g; exact (istrunc_equiv_istrunc _
+                       equiv_path_map_grouphomomorphism).
 Defined.
 
 (** Group homomorphisms preserve inverses. *)
@@ -339,22 +349,29 @@ Definition pequiv_groupisomorphism {A B : Group}
   := fun f => Build_pEquiv f _.
 Coercion pequiv_groupisomorphism : GroupIsomorphism >-> pEquiv.
 
-(** Funext for group isomorphisms. *)
-Definition equiv_path_groupisomorphism `{F : Funext} {G H : Group}
+(** Equality of group isomorphisms is equivalent to equality of functions.  This uses [Funext] to know that [IsEquiv] and [IsSemiGroupPreserving] are hprops. *)
+Definition equiv_path_map_groupisomorphism {F : Funext} {G H : Group}
   (f g : GroupIsomorphism G H)
-  : f == g <~> f = g.
+  : (f = g :> (G -> H)) <~> f = g.
 Proof.
   refine ((equiv_ap (issig_GroupIsomorphism G H)^-1 _ _)^-1 oE _).
   refine (equiv_path_sigma_hprop _ _ oE _).
-  exact equiv_path_grouphomomorphism.
+  exact equiv_path_map_grouphomomorphism.
 Defined.
+
+(** Funext for group isomorphisms. *)
+Definition equiv_path_groupisomorphism `{F : Funext} {G H : Group}
+  (f g : GroupIsomorphism G H)
+  : f == g <~> f = g
+  := equiv_path_map_groupisomorphism f g oE equiv_path_forall _ _.
 
 (** Group isomorphisms form a set. *)
 Definition ishset_groupisomorphism `{F : Funext} {G H : Group}
   : IsHSet (GroupIsomorphism G H).
 Proof.
   apply istrunc_S.
-  intros f g; exact (istrunc_equiv_istrunc _ (equiv_path_groupisomorphism _ _)).
+  intros f g; exact (istrunc_equiv_istrunc _
+                       (equiv_path_map_groupisomorphism _ _)).
 Defined.
 
 (** The identity map is an equivalence and therefore a group isomorphism. *)
@@ -648,16 +665,16 @@ Defined.
 
 (** The next two results tell us how [grp_pow] unfolds. *)
 Definition grp_pow_succ {G : Group} (n : Int) (g : G)
-  : grp_pow g (n.+1)%int = g * grp_pow g n
+  : grp_pow g (n.+1) = g * grp_pow g n
   := idpath.
 
 Definition grp_pow_pred {G : Group} (n : Int) (g : G)
-  : grp_pow g (n.-1)%int = g^ * grp_pow g n
+  : grp_pow g (n.-1) = g^ * grp_pow g n
   := idpath.
 
 (** [grp_pow] satisfies an additive law of exponents. *)
 Definition grp_pow_add {G : Group} (m n : Int) (g : G)
-  : grp_pow g (n + m)%int = grp_pow g n * grp_pow g m.
+  : grp_pow g (n + m) = grp_pow g n * grp_pow g m.
 Proof.
   revert n.
   rapply (int_homotopic (g *.)); cbn beta.
@@ -669,7 +686,7 @@ Defined.
 
 (** [grp_pow] commutes negative exponents to powers of the inverse *)
 Definition grp_pow_neg {G : Group} (n : Int) (g : G)
-  : grp_pow g (- n)%int = grp_pow g^ n.
+  : grp_pow g (- n) = grp_pow g^ n.
 Proof.
   lhs napply int_iter_neg.
   cbn; unfold grp_pow.
@@ -679,7 +696,7 @@ Defined.
 
 (** Using a negative power in [grp_pow] is the same as first using a positive power and then inverting the result. *)
 Definition grp_pow_neg_inv {G: Group} (m : Int) (g : G)
-  : grp_pow g (- m)%int = (grp_pow g m)^.
+  : grp_pow g (- m) = (grp_pow g m)^.
 Proof.
   apply grp_moveL_1V.
   lhs_V napply grp_pow_add.
@@ -696,7 +713,7 @@ Defined.
 
 (** [grp_pow] satisfies a multiplicative law of exponents. *)
 Definition grp_pow_int_mul {G : Group} (m n : Int) (g : G)
-  : grp_pow g (m * n)%int = grp_pow (grp_pow g m) n.
+  : grp_pow g (m * n) = grp_pow (grp_pow g m) n.
 Proof.
   revert n.
   rapply (int_homotopic (grp_pow g m *.)); cbn beta.
@@ -762,7 +779,7 @@ Instance is01cat_group : Is01Cat Group :=
   Build_Is01Cat Group _ (@grp_homo_id) (@grp_homo_compose).
 
 (** Helper notation so that the wildcat instances can easily be inferred. *)
-Local Notation grp_homo_map' A B := (@grp_homo_map A B : _ -> (group_type A $-> _)).
+Local Abbreviation grp_homo_map' A B := (@grp_homo_map A B : _ -> (group_type A $-> _)).
 
 Instance is2graph_group : Is2Graph Group
   := fun A B => isgraph_induced (grp_homo_map' A B).
@@ -801,7 +818,7 @@ Defined.
 Instance hasmorext_group `{Funext} : HasMorExt Group.
 Proof.
   intros A B f g; cbn in *.
-  snapply @isequiv_homotopic.
+  snapply isequiv_homotopic.
   1: exact (equiv_path_grouphomomorphism^-1%equiv).
   1: exact _.
   intros []; reflexivity. 
@@ -828,7 +845,7 @@ Defined.
 Instance is1cat_strong `{Funext} : Is1Cat_Strong Group.
 Proof.
   rapply Build_Is1Cat_Strong.
-  all: intros; apply equiv_path_grouphomomorphism; intro; reflexivity.
+  all: intros; apply equiv_path_map_grouphomomorphism; reflexivity.
 Defined.
 
 (** The [group_type] map is a 1-functor. *)
@@ -1098,7 +1115,7 @@ Proof.
   rapply equiv_path_grouphomomorphism.
   intros [].
   symmetry.
-  rapply grp_homo_unit.
+  napply grp_homo_unit.
 Defined.
 
 Instance isterminal_grp_trivial : IsTerminal grp_trivial.
@@ -1114,10 +1131,8 @@ Instance contr_grp_homo_trivial_target `{Funext} G
 Proof.
   snapply Build_Contr.
   1: exact (pr1 (isterminal_grp_trivial _)).
-  intros g.
-  rapply equiv_path_grouphomomorphism.
-  intros x.
-  apply path_contr.
+  intros f.
+  apply equiv_path_map_grouphomomorphism, path_contr.
 Defined.
 
 Instance ishprop_grp_iso_trivial `{Funext} (G : Group)

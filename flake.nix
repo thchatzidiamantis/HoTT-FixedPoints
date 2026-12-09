@@ -1,5 +1,5 @@
 {
-  description = "A Coq library for Homotopy Type Theory";
+  description = "A Rocq library for Homotopy Type Theory";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/master";
@@ -16,62 +16,76 @@
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        makeDevShell = { coq ? pkgs.coq, rocqPackages ? coq.passthru.rocqPackages or null }:
+        # TODO: Use the packaged 9.2 LSP once nixpkgs provides the upstream port.
+        rocqLsp92 =
           let
-            coqPackages = pkgs.mkCoqPackages coq // {
-              __attrsFailEvaluation = true;
-            };
-            ocamlPackages = coq.passthru.ocamlPackages or pkgs.ocamlPackages;
+            rev = "f49d7b391c8dc6599a00d126d7bfedc9efbdc2e7";
+            scope = pkgs.mkRocqPackages
+              (pkgs.rocqPackages_9_2.rocq-core // { dontFilter = true; });
           in
-          { extraPackages ? [ coqPackages.coq-lsp ] }:
+          (scope.coq-lsp.override {
+            version = {
+              version = "dev";
+              location = {
+                owner = "rocq-community";
+                repo = "rocq-lsp";
+                inherit rev;
+                hash = "sha256-VJLe7zNcvbUN0QsA/cKuhyr6kHKGWDf9Wp8uFhHQGvw=";
+              };
+            };
+          }).overrideAttrs (old: {
+            postPatch = (old.postPatch or "") + ''
+              rm -rf vendor
+            '';
+            meta = (old.meta or { }) // {
+              changelog = "https://github.com/rocq-community/rocq-lsp/blob/${rev}/CHANGES.md";
+            };
+          });
+        makeDevShell = { rocq, extraPackages ? [ ] }:
+          let
+            ocamlPackages = rocq.ocamlPackages;
+          in
           pkgs.mkShell {
-            buildInputs =
-              [
-                dune.packages.${system}.default
-                ocamlPackages.ocaml
-                ocamlPackages.findlib
-                pkgs.pkg-config
-                (pkgs.python3.withPackages (ps: [
-                  ps.pygments
-                  ps.dominate
-                  ps.beautifulsoup4
-                  ps.docutils
-                ]))
-              ] ++ extraPackages ++ [ coq ]
-              ++ pkgs.lib.optionals (rocqPackages != null) [ rocqPackages.rocq-core ];
+            buildInputs = [
+              dune.packages.${system}.default
+              ocamlPackages.ocaml
+              ocamlPackages.findlib
+              pkgs.pkg-config
+              (pkgs.python3.withPackages (ps: [
+                ps.pygments
+                ps.dominate
+                ps.beautifulsoup4
+                ps.docutils
+              ]))
+              rocq
+            ] ++ extraPackages;
           };
       in
       {
-        packages.default = pkgs.coqPackages.mkCoqDerivation {
+        packages.default = pkgs.rocqPackages_9_2.mkRocqDerivation {
           pname = "hott";
           version = "9.0";
+          opam-name = "coq-hott";
           src = self;
           useDune = true;
         };
 
         devShells = rec {
-          default = coq_9_1;
+          default = rocq_9_2;
 
-          devShells.coq_9_2 =
-            makeDevShell
-              { coq = pkgs.coq_9_2; }
-              { extraPackages = [ ]; };
+          rocq_9_3 = makeDevShell {
+            rocq = pkgs.rocqPackages_9_3.rocq-core;
+          };
 
-          coq_9_1 =
-            makeDevShell
-              { coq = pkgs.coq_9_1; }
-              { };
+          rocq_9_2 = makeDevShell {
+            rocq = pkgs.rocqPackages_9_2.rocq-core;
+            extraPackages = [ rocqLsp92 ];
+          };
 
-          coq_9_0 =
-            makeDevShell
-              { coq = pkgs.coq_9_0; }
-              { };
-
-          # To use, pass --impure to nix develop
-          coq_master =
-            makeDevShell
-              { coq = pkgs.coq.override { version = "master"; }; }
-              { extraPackages = [ ]; };
+          # To use, pass --impure to nix develop.
+          rocq_master = makeDevShell {
+            rocq = pkgs.rocqPackages.rocq-core.override { version = "master"; };
+          };
         };
 
         formatter = pkgs.nixpkgs-fmt;

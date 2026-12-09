@@ -86,4 +86,5 @@ Qed.
 
 (** ** Export hints *)
 
+Local Create Rewrite HintDb zero_morphism.
 Hint Rewrite @zero_morphism_left @zero_morphism_right : zero_morphism.

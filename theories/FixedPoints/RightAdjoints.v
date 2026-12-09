@@ -9,17 +9,17 @@ Local Open Scope path_scope.
 
 Definition isthisgoingtowork {I C D : Type} {F : C -> D} {G : D -> C}
   `{Is1Cat C, Is1Cat D, !Is0Functor F, !Is0Functor G}
-  (adj : Adjunction F G) (x : I -> D) `{!Product I (A:=D) x}
-  : Product I (G o x).
+  (adj : Adjunction F G) (x : I -> D) `{!Product x}
+  : Product (G o x).
 Proof.
   snapply Build_Product.
-  - exact (G (cat_prod I x)).
+  - exact (G (cat_prod x)).
   - intro i.
     exact (fmap G (cat_pr i)).
   - intros c h.
   (* take care of directions when applying equivalences. *)
     apply adj.
-    apply cat_prod_corec.
+    apply (cat_prod_corec (cat_prod x)).
     intro i.
     apply adj, (h i).
   - cbn.
@@ -33,18 +33,18 @@ Admitted.
 
 Definition maybebetter {I C D : Type} {F : C -> D} {G : D -> C}
 (* too many assumptions? *)
-  `{Is1Cat C,  Is1Cat D, !Is0Functor F, !Is0Functor G, !HasProducts I C, !HasEquivs C}
-  (adj : Adjunction F G) (x : I -> D) `{Product I (A:=D) x}
-  : cat_prod I (A:=C) (G o x) $<~> G (cat_prod I (A:=D) x).
+  `{Is1Cat C,  Is1Cat D, !Is0Functor F, !Is0Functor G, !HasProducts C I, !HasEquivs C}
+  (adj : Adjunction F G) (x : I -> D) `{!Product x}
+  : cat_prod (G o x) $<~> G (cat_prod x).
 Proof.
 (* I need to use yon_0gpd, but Adjoint.v contains results for yon. *)
   snapply yon_equiv_0gpd.
-  refine (natequiv_compose _ (natequiv_cat_prod_corec_inv I (x:=(G o x)))).
+  refine (natequiv_compose _ (natequiv_cat_prod_corec_inv (cat_prod (G o x)))).
   
   snapply Build_NatEquiv.
   - intro c.
   (* ordinary equivalence given by the adjunction should induce natequiv (need external lemmas). *)
-    (* refine ((equiv_adjunction adj c (cat_prod I x)) $oE _). *)
+    (* refine ((equiv_adjunction adj c (cat_prod x)) $oE _). *)
   
   (* snapply yon_equiv.
   1: exact Is1Cat_Strong0.
@@ -53,9 +53,9 @@ Proof.
   snapply Build_NatEquiv.
   - intro c.
     unfold "$<~>"; cbn.
-    Check (equiv_adjunction adj c (cat_prod I x)).
-    refine ((equiv_adjunction adj c (cat_prod I x)) oE _).
-    pose (p:= cate_cat_prod_corec_inv I (x:=x) (z:=(F c))). *)
+    Check (equiv_adjunction adj c (cat_prod x)).
+    refine ((equiv_adjunction adj c (cat_prod x)) oE _).
+    pose (p:= cate_cat_prod_corec_inv (cat_prod x) (z:=(F c))). *)
 
   
 Admitted.

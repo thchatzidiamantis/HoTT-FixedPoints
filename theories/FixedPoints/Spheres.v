@@ -2,7 +2,7 @@ From HoTT Require Import Basics Types.
 Require Import Join.Core Join.JoinAssoc JoinSusp Suspension.
 From HoTT.WildCat Require Import Core Universe Equiv.
 Require Import Spaces.Nat.Core.
-Require Import Spaces.Circle Spheres.
+Require Import Spaces.Circle Spaces.Spheres.
 Require Import Pointed.Core Pointed.pEquiv Pointed.pSusp.
 
 Local Open Scope pointed_scope.

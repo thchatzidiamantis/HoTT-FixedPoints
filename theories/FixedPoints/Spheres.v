@@ -11,7 +11,8 @@ Definition isequiv_contr_fibres_join {A C} {B : pType} `{Funext} (f : A -> Join 
   (h : forall b, Contr (hfiber f (joinl b)))
   : IsEquiv f.
 Proof.
-  snapply equiv_contr_map_isequiv.
+  apply isequiv_contr_map.
+  (* [Funext] is used to show that [Contr] is an hprop. *)
   snapply (Join_ind _ h).
   - intros c.
     exact ((jglue _ _) # (h pt)).

@@ -40,17 +40,19 @@ Proof.
   by rapply Join_ind_hprop_l.
 Defined.
 
+(** This is intended to be the reflection you get for the basepoint of [Circle].  Since the equivalence [Circle_to_S1] sends this basepoint to [North], we should choose the reflection parallel to the [North-South] axis, which is the top-level [susp_neg].  (This is homotopic to your choice, but might make some things come out more nicely?) *)
 Definition onesphere_equator_reflection
   : (Sphere 1) -> (Sphere 1)
-  := functor_susp (susp_neg Empty).
+  := susp_neg _.
+(*  := functor_susp (susp_neg Empty). *)
 
 Definition onesphere_equator_reflection_homotopy
   : onesphere_equator_reflection == onesphere_equator_reflection.
 Proof.
   snapply Susp_ind_FlFr.
   all: simpl.
-  - exact ((merid North) @ (merid South)^).
   - exact ((merid South)^ @ (merid North)).
+  - exact ((merid North) @ (merid South)^).
   - intros x.
     lhs napply (whiskerR (Susp_rec_beta_merid x)).
     rhs napply (whiskerL _ (Susp_rec_beta_merid x)).
@@ -58,8 +60,8 @@ Proof.
     all: simpl.
     3: apply Empty_ind.
     2: apply concat_p_pp.
-    lhs napply concat_p_Vp.
-    exact (concat_pV_p _ _)^.
+    lhs napply concat_V_pp.
+    exact (concat_pp_V _ _)^.
 Defined.
 
 Definition onesphere_reflection_circle
@@ -112,6 +114,21 @@ Proof.
     by rhs napply concat_pp_V.
 Defined.
 
+(** When your goal is [ap f p = ap g p], a equality of paths between functions, you can convert this to an equality of homotopies using:
+
+  apply (equiv_inj ap10).
+  apply path_forall.
+  lhs' napply (ap10_ap f p).
+  rhs' napply (ap10_ap g p).
+
+using the lemma below.  Even with this, I couldn't see how to prove [onesphere_reflection_reflection'] below. *)
+
+Definition ap10_ap {A B C : Type} (f : A -> (B -> C)) {a0 a1 : A} (p : a0 = a1) (b : B)
+  : ap10 (ap f p) b = ap (fun a => f a b) p.
+Proof.
+  by destruct p.
+Defined.
+
 (* Definition onesphere_reflection_reflection' `{Funext}
   : onesphere_reflection == onesphere_reflection'.
 Proof.
@@ -145,6 +162,7 @@ Proof.
     exact Empty_rec.
 Defined.
 
+(** Maybe try with the primed version [onesphere_reflection']? *)
 Definition twosphere_equator_reflection (p : Sphere 1)
   : Sphere 2 -> Sphere 2
   := functor_susp (onesphere_reflection p).

@@ -167,6 +167,10 @@ Definition twosphere_equator_reflection (p : Sphere 1)
   : Sphere 2 -> Sphere 2
   := functor_susp (onesphere_reflection p).
 
+Definition twosphere_equator_reflection' (p : Sphere 1)
+  : Sphere 2 -> Sphere 2
+  := functor_susp (onesphere_reflection' p).
+
 Definition twosphere_equator_reflection_two `{Funext}
   : twosphere_equator_reflection o two == twosphere_equator_reflection.
 Proof.
@@ -188,6 +192,65 @@ Proof.
       all: simpl.
       3: apply Empty_ind.
       all: admit.
+Admitted.
+
+Definition ap_lemma_R {A B} {x y : A} {b c d : B} (f : forall a : A, b = c)
+  (p : x = y) (q : c = d)
+  : ap (fun a => (f a) @ q) p = whiskerR (ap f p) _.
+Proof.
+  by path_induction.
+Defined.
+
+Definition ap_lemma_L {A B} {x y : A} {b c d : B} (f : forall a : A, c = d)
+  (p : x = y) (q : b = c)
+  : ap (fun a => q @ (f a)) p = whiskerL _ (ap f p).
+Proof.
+  by path_induction.
+Defined.
+
+Definition concat_p_pp_concat_p_Vp_concat_pV_p {A} {x y : A} (p : x = y)
+  : concat_p_pp p p^ p = concat_p_Vp p p @ (concat_pV_p p p)^.
+Proof.
+    by path_induction.
+Defined.
+
+Definition idk {A B} {x y : A} {b c : B} (f : forall a : A, b = c)
+  (p : x = y)
+  : whiskerR (ap f p)^ ((f y)^ @ (f x)) @ concat_p_pp (f x) (f y)^ (f x) =
+    concat_p_Vp (f y) (f x) @ (concat_pV_p (f x) (f y))^ @ whiskerL ((f x) @ (f y)^) (ap f p)^.
+Proof.
+  path_induction; cbn.
+  apply equiv_1p_q1.
+  apply concat_p_pp_concat_p_Vp_concat_pV_p.
+Admitted.
+
+Definition twosphere_equator_reflection_two' `{Funext}
+  : twosphere_equator_reflection' o two == twosphere_equator_reflection'.
+Proof.
+  snapply Susp_ind_FlFr.
+  all: simpl.
+  - apply path_forall.
+    snapply Susp_ind_FlFr.
+    all: simpl.
+    + exact ((merid North) @ (merid South)^).
+    + exact ((merid South)^ @ (merid North)).
+    + intro x.
+      lhs napply (whiskerR (Susp_rec_beta_merid x)).
+      rhs napply (whiskerL _ (Susp_rec_beta_merid x)).
+      revert x; snapply Susp_ind_FlFr.
+      all: simpl.
+      1: lhs napply concat_p_Vp; exact (concat_pV_p _ _)^.
+      1: by apply concat_p_pp.
+      snapply Susp_ind.
+      all: simpl.
+      3: apply Empty_ind.
+      1,2: lhs napply (whiskerR (ap_lemma_R (fun x => merid (onesphere_reflection' North x)) _ _)).
+      1,2: rhs napply (whiskerL _ (ap_lemma_L (fun x => merid (onesphere_reflection' North x)) _ _)).
+      1,2: rewrite ap_compose, Susp_rec_beta_merid.
+      1,2: rewrite ap_V.
+      1,2: apply idk.
+    - admit.
+    - admit.
 Admitted.
 
 Definition twosphere_reflection (p : Join Bool (Sphere 1))

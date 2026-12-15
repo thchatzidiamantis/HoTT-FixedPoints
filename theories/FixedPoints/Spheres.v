@@ -249,8 +249,8 @@ Proof.
       1,2: rewrite ap_compose, Susp_rec_beta_merid.
       1,2: rewrite ap_V.
       1,2: apply idk.
-    - admit.
-    - admit.
+  - admit.
+  - admit.
 Admitted.
 
 Definition twosphere_reflection (p : Join Bool (Sphere 1))

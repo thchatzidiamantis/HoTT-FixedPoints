@@ -59,6 +59,7 @@ Proof.
     revert x; snapply Susp_ind.
     all: simpl.
     3: apply Empty_ind.
+    (* The remaining goals lie in a proposition. *)
     2: apply concat_p_pp.
     lhs napply concat_V_pp.
     exact (concat_pp_V _ _)^.
@@ -129,14 +130,17 @@ Proof.
   by destruct p.
 Defined.
 
-(* Definition onesphere_reflection_reflection' `{Funext}
+ Definition onesphere_reflection_reflection' `{Funext}
   : onesphere_reflection == onesphere_reflection'.
 Proof.
   snapply Susp_ind_FlFr.
-  1,2: apply path_forall.
-  1,2: snapply Susp_ind_FlFr.
-  all: simpl.
-  1,2,4,5: unfold onesphere_reflection', S1_to_Circle; simpl.
+  1,2: reflexivity.
+  simpl.
+  intro x.
+  apply equiv_p1_1q.
+  unfold onesphere_reflection', S1_to_Circle; simpl.
+Abort.
+(*
   1,3: exact (merid North)^.
   1,2: exact (merid South).
   all: simpl.
@@ -161,6 +165,14 @@ Proof.
     1,2: exact ((merid North) @ (merid South)^).
     exact Empty_rec.
 Defined.
+
+Definition wrong : (fun p => onesphere_reflection p North) = two.
+Proof.
+  unfold onesphere_reflection.
+  unfold two.
+  simpl.
+  (* I think this is true with a simple proof, showing that the unprimed definition differs from the primed one. *)
+Abort.
 
 (** Maybe try with the primed version [onesphere_reflection']? *)
 Definition twosphere_equator_reflection (p : Sphere 1)

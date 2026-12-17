@@ -78,7 +78,7 @@ Definition onesphere_reflection'
   : Sphere 1 -> (Sphere 1) -> (Sphere 1)
   := onesphere_reflection_circle o S1_to_Circle.
 
-Definition onesphere_reflection (p : Sphere 1)
+Definition wrong_onesphere_reflection (p : Sphere 1)
   : (Sphere 1) -> (Sphere 1).
 Proof.
   intro s; revert p.
@@ -131,7 +131,7 @@ Proof.
 Defined.
 
  Definition onesphere_reflection_reflection' `{Funext}
-  : onesphere_reflection == onesphere_reflection'.
+  : wrong_onesphere_reflection == onesphere_reflection'.
 Proof.
   snapply Susp_ind_FlFr.
   1,2: reflexivity.
@@ -140,21 +140,6 @@ Proof.
   apply equiv_p1_1q.
   unfold onesphere_reflection', S1_to_Circle; simpl.
 Abort.
-(*
-  1,3: exact (merid North)^.
-  1,2: exact (merid South).
-  all: simpl.
-  1,2: intros x.
-  1,2: lhs napply (whiskerR (Susp_rec_beta_merid x)).
-  1,2: rhs napply (whiskerL _ (Susp_rec_beta_merid x)).
-  1,2: revert x.
-  all: snapply Susp_ind.
-  3,6,9: apply Empty_ind.
-  all: simpl.
-  1,3: reflexivity.
-  1,2: exact ((concat_Vp _) @ (concat_Vp _)^). *)
-
-  (* Don't khow to finish this, or if it's even true. I might have messed up the number of rotations in one of the two definitions. *)
 
 Definition two : Sphere 1 -> Sphere 1.
 Proof.
@@ -166,9 +151,9 @@ Proof.
     exact Empty_rec.
 Defined.
 
-Definition wrong : (fun p => onesphere_reflection p North) = two.
+Definition wrong : (fun p => wrong_onesphere_reflection p North) = two.
 Proof.
-  unfold onesphere_reflection.
+  unfold wrong_onesphere_reflection.
   unfold two.
   simpl.
   (* I think this is true with a simple proof, showing that the unprimed definition differs from the primed one. *)
@@ -177,34 +162,11 @@ Abort.
 (** Maybe try with the primed version [onesphere_reflection']? *)
 Definition twosphere_equator_reflection (p : Sphere 1)
   : Sphere 2 -> Sphere 2
-  := functor_susp (onesphere_reflection p).
+  := functor_susp (wrong_onesphere_reflection p).
 
 Definition twosphere_equator_reflection' (p : Sphere 1)
   : Sphere 2 -> Sphere 2
   := functor_susp (onesphere_reflection' p).
-
-Definition twosphere_equator_reflection_two `{Funext}
-  : twosphere_equator_reflection o two == twosphere_equator_reflection.
-Proof.
-  snapply Susp_ind_FlFr.
-  all: simpl.
-  - apply path_forall.
-    snapply Susp_ind_FlFr.
-    all: simpl.
-    + exact ((merid North) @ (merid South)^). (* Do I need twice that loop? *)
-    + exact ((merid South)^ @ (merid North)).
-    + intro x.
-      lhs napply (whiskerR (Susp_rec_beta_merid x)).
-      rhs napply (whiskerL _ (Susp_rec_beta_merid x)).
-      revert x; snapply Susp_ind_FlFr.
-      all: simpl.
-      1: lhs napply concat_p_Vp; exact (concat_pV_p _ _)^.
-      1: by apply concat_p_pp.
-      snapply Susp_ind.
-      all: simpl.
-      3: apply Empty_ind.
-      all: admit.
-Admitted.
 
 Definition ap_lemma_R {A B} {x y : A} {b c d : B} (f : forall a : A, b = c)
   (p : x = y) (q : c = d)

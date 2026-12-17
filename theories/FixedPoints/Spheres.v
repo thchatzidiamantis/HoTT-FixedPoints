@@ -159,12 +159,11 @@ Proof.
   (* I think this is true with a simple proof, showing that the unprimed definition differs from the primed one. *)
 Abort.
 
-(** Maybe try with the primed version [onesphere_reflection']? *)
-Definition twosphere_equator_reflection (p : Sphere 1)
+Definition wrong_twosphere_equator_reflection (p : Sphere 1)
   : Sphere 2 -> Sphere 2
   := functor_susp (wrong_onesphere_reflection p).
 
-Definition twosphere_equator_reflection' (p : Sphere 1)
+Definition twosphere_equator_reflection (p : Sphere 1)
   : Sphere 2 -> Sphere 2
   := functor_susp (onesphere_reflection' p).
 
@@ -190,36 +189,36 @@ Defined.
 
 Definition idk {A B} {x y : A} {b c : B} (f : forall a : A, b = c)
   (p : x = y)
-  : whiskerR (ap f p)^ ((f y)^ @ (f x)) @ concat_p_pp (f x) (f y)^ (f x) =
-    concat_p_Vp (f y) (f x) @ (concat_pV_p (f x) (f y))^ @ whiskerL ((f x) @ (f y)^) (ap f p)^.
+  : whiskerR (ap f p)^ (f y)^ =
+    concat_pV (f y) @ (concat_pV (f x))^ @ whiskerL (f x) (ap (fun r => (f r)^) p).
 Proof.
   path_induction; cbn.
-  apply equiv_1p_q1.
-  apply concat_p_pp_concat_p_Vp_concat_pV_p.
-Admitted.
+  by rhs napply (whiskerR (concat_pV _) 1).
+Defined.
 
-Definition twosphere_equator_reflection_two' `{Funext}
-  : twosphere_equator_reflection' o two == twosphere_equator_reflection'.
+Definition twosphere_equator_reflection_two_const `{Funext}
+  : twosphere_equator_reflection o two == const (susp_neg _).
 Proof.
   snapply Susp_ind_FlFr.
   all: simpl.
   - apply path_forall.
     snapply Susp_ind_FlFr.
-    all: simpl.
-    + exact ((merid North) @ (merid South)^).
-    + exact ((merid South)^ @ (merid North)).
+    all: unfold const, susp_neg; simpl.
+    + exact (merid North).
+    + exact (merid South)^.
     + intro x.
       lhs napply (whiskerR (Susp_rec_beta_merid x)).
       rhs napply (whiskerL _ (Susp_rec_beta_merid x)).
       revert x; snapply Susp_ind_FlFr.
       all: simpl.
-      1: lhs napply concat_p_Vp; exact (concat_pV_p _ _)^.
-      1: by apply concat_p_pp.
+      2: reflexivity.
+      1: exact ((concat_pV _) @ (concat_pV _)^).
       snapply Susp_ind.
       all: simpl.
       3: apply Empty_ind.
-      1,2: lhs napply (whiskerR (ap_lemma_R (fun x => merid (onesphere_reflection' North x)) _ _)).
-      1,2: rhs napply (whiskerL _ (ap_lemma_L (fun x => merid (onesphere_reflection' North x)) _ _)).
+      1,2: lhs napply concat_p1.
+      1,2: rewrite ap_lemma_R.
+      1,2: rewrite ap_lemma_L.
       1,2: rewrite ap_compose, Susp_rec_beta_merid.
       1,2: rewrite ap_V.
       1,2: apply idk.
@@ -243,7 +242,7 @@ Proof.
     1: (* Reflecting the poles along lines defined by points on the equator does nothing. *)
       exact joinl.
     1: (* Now we can use the reflection on the circle. *)
-      exact (joinr o (onesphere_reflection c)).
+      exact (joinr o (onesphere_reflection' c)).
     intros; apply jglue.
   - (* Now [p] moves along [jglue] from a pole [b] to a point [c] on the equator. *)
     intros b c; revert s; snapply Join_ind_FlFr.
